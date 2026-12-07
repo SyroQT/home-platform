@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - bootstrap/docker/n8n/**
+      - .github/workflows/docker-n8n.yml
   workflow_dispatch:
 
 env:
@@ -30,6 +31,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Tag as <n8n-version>-<commit-unixtime> so Renovate can order builds (see renovate.json5).
+      - name: Compute version tag
+        id: version
+        run: |
+          n8n_version=$(sed -nE 's/^FROM n8nio\/n8n:([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' bootstrap/docker/n8n/Dockerfile)
+          if [ -z "$n8n_version" ]; then
+            echo "Could not parse n8n version from Dockerfile" >&2
+            exit 1
+          fi
+          echo "tag=${n8n_version}-$(git log -1 --format=%ct)" >> "$GITHUB_OUTPUT"
+
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v6
@@ -37,6 +49,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=sha,prefix=sha-
+            type=raw,value=${{ steps.version.outputs.tag }}
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push

@@ -47,6 +47,12 @@
       "versioning": "regex:^master-[a-f0-9]+-(?<patch>\\d+)$"
     },
     {
+      "description": "Custom n8n image builds are tagged <n8n-version>-<unixtime>; order by version then build time, ignore latest and sha-* tags",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/syroqt/home-platform/n8n"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)$"
+    },
+    {
       "description": "Terraform provider/module updates",
       "matchManagers": ["terraform"],
       "matchUpdateTypes": ["minor", "patch"],
