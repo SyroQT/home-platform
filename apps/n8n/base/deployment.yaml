@@ -17,7 +17,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: n8n
-          image: ghcr.io/syroqt/home-platform/n8n:sha-7c964b3
+          image: ghcr.io/syroqt/home-platform/n8n:3.5.4-1796652678
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5678
